@@ -1,0 +1,6 @@
+@KabaddiSenior72.Server_HostAddress = http://localhost:5127
+
+GET {{KabaddiSenior72.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

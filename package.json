@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@angular/core": "^17.0.1",
+    "angularx-qrcode": "^17.0.0",
+    "bootstrap": "^5.3.7"
+  }
+}

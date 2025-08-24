@@ -1,0 +1,164 @@
+<div class="container">
+  <div class="row">
+    <div class="col-lg-12 col-md-12 col-sm-12 text-center">
+      <h4 [ngClass]="currentClass$ | async">Kindly set the Desktop browser's Zoom level to <b>90%</b> to ensure the PDF is displayed in A-4 Size accurately.</h4>
+      <h6 class="text-success" style="font-size: 19px;">The loading of Photos may take a few seconds to load. Please wait for a new image to appear, before downloading the certificates for each Player.</h6>
+    </div>
+  </div>
+  <div class="row d-flex align-items-center">
+    <div class="col-lg-6 col-md-6 col-sm-6">
+      <form (ngSubmit)="onSubmit()" #playerForm="ngForm">
+        <div class="row">
+          <div class="col-lg-6 col-md-6 col-sm-6">
+            <div class="form-group">
+              <label for="serialNumber">Select Serial Number</label>
+              <select id="serialNumber" class="form-control" [(ngModel)]="selectedSerialNumber" name="serialNumber" required>
+                <option *ngFor="let num of serialNumbers; let i=index;" [value]="num">{{ num }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-6 col-sm-6">
+            <button class="btn btn-primary mt-3" type="submit" [disabled]="!playerForm.form.valid">Submit</button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div *ngIf="playerDetails" class="col-lg-6 col-md-6 col-sm-6">
+      <button class="btn btn-primary" (click)="generatePdf()">{{ playerDetails.SL_NO }}-Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="playerDetails">
+  <div class="container" id="pdf-template" style="background-color: white">
+    <div class="container position-relative p-5">
+      <div>
+        <div class="row d-flex border border-dark" style="flex-wrap: nowrap; background-color: #fffcd1 !important; height: fit-content; ">
+          <img src="assets/ashok_chakra_logo.png" class="watermarkImage">
+          <div class="col-md-2 col-lg-2 col-sm-2 px-0" style="padding-right: 0px;">
+            <div class="flex-fill" style="padding-right: 0px !important;">
+              <img src="assets\Left_tri.png" alt="Left_tri" class="Left_tri">
+            </div>
+          </div>
+          <div class="col-md-8 col-lg-8 col-sm-8 px-0" style="background-color: #fffcd1 !important;">
+            <div class="container" style="padding-left: 0px !important; padding-right: 0px !important; background: #fffcd1 !important; max-width: 1000px; ">
+              <div class="text-center mb-2">
+                <h3 class="fw-bold text-primary mb-0 amateur mt-3" style="color: #0818A8; font-size: 39px;">AMATEUR KABADDI FEDERATION OF INDIA</h3>
+
+                <p class="mb-0">
+                <p class="fw-bold mb-0 society">
+                  Regd. No. 723/1975<br>
+                  Affiliated to World Kabaddi Federation, Indian Olympic Association, Sports Authority of India.<br>
+                </p>
+                <small class="text-danger recognised">Recognised by Ministry of Youth Affairs and Sports - Government of India</small><br>
+                <img src="assets/ashok_chakra_logo.png" alt="AKFI Logo" style="position: absolute; left: 100px; top:80px; height: 100px;" (contextmenu)="disableContextMenu($event)">
+                <p class="mb-0 recognised">
+                  4-44, Shankerpally, Geetha Mandir Station Road, Ranga Reddy District, Telangana - 505213
+                  <small style="color: maroon;"> | www.akfi.in | Email: akfisecretary&#64;gmail.com</small>
+                </p>
+              </div>
+              <div class="text-center">
+                <h5 class="text-danger fw-bold mb-0" style="font-size: 23.6px;">72<sup>nd</sup> Senior National Kabaddi Championship Men and Women 2024-2025</h5>
+              </div>
+              <div class="text-center flex-fill my-2">
+                <div class="p-2 px-4 rounded-pill text-white fw-bold" style="background: linear-gradient(to right, #6a1b9a, #8e24aa); display: inline-block; font-style: italic;">
+                  Participation Certificate
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-9">
+                  <p class="mb-0">Certificate No: <strong>{{ playerDetails.SL_NO }}</strong> </p>
+                </div>
+                <div class="col-md-3 text-end" style="display: flex; justify-content: flex-end;">
+                  <div class="" style="height: 100px; position: relative; top: 22px">
+                    <img *ngIf="imageSrc" [src]="imageSrc" (error)="onImageError($event)" (contextmenu)="disableContextMenu($event)" style="min-width: 100px; min-height: 100px; width: 100px; height: 100px; object-fit: cover !important; border: 2px solid #555;" alt="Player Photo" />
+                  </div>
+                </div>
+
+                <p class="labelText">
+                  This certificate is awarded to <span *ngIf="playerDetails.GENDER === 'Male'"> Mr.</span>
+                  <span *ngIf="playerDetails.GENDER === 'Female'"> Mrs.</span>
+                  <span class="dotted-line" [ngStyle]="{'min-width': playerDetails.GENDER === 'Male' ? '504px' : '498px'}">
+                    <strong>{{ playerDetails.NAME | uppercase}}</strong>
+                  </span>
+                </p>
+
+                <p class="labelText">
+                  <span *ngIf="playerDetails.GENDER === 'Male'"> S/o.</span>
+                  <span *ngIf="playerDetails.GENDER === 'Female'"> D/o. </span>
+                  <span class="dotted-line" [ngStyle]="{'min-width': playerDetails.GENDER === 'Male' ? '789px' : '782px'}">
+                    <strong>{{ playerDetails.FATHER_NAME | uppercase}}</strong>
+                  </span>
+                </p>
+
+                <p class="labelText">
+                  DOB: <span class="dotted-line" style="min-width: 236px !important;"><strong>{{ playerDetails.DATE_OF_BIRTH | date:'dd-MMM-yyyy' | uppercase }}</strong></span>
+                  Aadhar Card No:
+                  <span class="dotted-line" style="min-width: 424px !important;">
+                    <strong *ngIf="!playerDetails.AADHAR_NUMBER">N.A.</strong>
+                    <strong>{{ playerDetails.AADHAR_NUMBER | aadharFormat}}</strong>
+                  </span>
+                </p>
+
+                <p class="labelText">
+                  for participating as a player
+                  <span class="dotted-line" style="min-width: 632px">
+                    <strong>{{ playerDetails.STATE | uppercase}}</strong>
+                    <strong *ngIf="!['JAMMU & KASHMIR', 'LADAKH', 'PONDICHERRY', 'DELHI'].includes(playerDetails.STATE)"> STATE</strong>
+                    <strong *ngIf="['JAMMU & KASHMIR', 'LADAKH', 'PONDICHERRY', 'DELHI'].includes(playerDetails.STATE)"> U T</strong>
+                  </span>
+                </p>
+
+                <p class="labelText mb-0">
+                  at Gymnasium Hall, Punjab University, Chandigarh from 25th to 28th July 2025. Organised at New Kabaddi Association of<br>
+                  Chandigarh by Amateur Kabaddi Federation of India.
+                </p>
+
+                <div class="text-end d-flex" style="justify-content: flex-end !important;">
+                  <div class="border" style="width: 100px; height: 100px;">
+                    <qrcode [qrdata]="qrCodeUrl" [allowEmptyString]=true [width]="100" [errorCorrectionLevel]="'M'" [margin]="1" (contextmenu)="disableContextMenu($event)">
+                    </qrcode>
+                  </div>
+                </div>
+
+                <div class="row text-center mb-4 d-flex" style="align-items: flex-end;">
+                  <div class="col-md-4" style="padding-left: 24px !important;">
+                    <img src="" alt="" style="height: 100px;" (contextmenu)="disableContextMenu($event)">
+                    <p class="fw-bold text-danger mb-0 mt-4 person">A.USHI REDDY</p>
+                    <small class="fw-bold designation">Working President, World Kabaddi Federation<br>General Secretary<br> Amateur Kabaddi Federation of India</small>
+                  </div>
+                  <div class="col-md-4">
+                    <img src="assets/Sign_Ramdas_Tadas.png" alt="Photo" style="height: 60px;" (contextmenu)="disableContextMenu($event)">
+                    <p class="fw-bold text-danger mb-0 person">RAMDAS TADAS</p>
+                    <small class="fw-bold designation">Organising Committee Chairman<br>President <br> Kabaddi Association of Vidarbha Sangh, Nagpur</small>
+                  </div>
+                  <div class="col-md-4">
+                    <img src="assets/Sign_Pradeep_Singh_Takur.png" alt="Photo" style="height: 60px;" (contextmenu)="disableContextMenu($event)">
+                    <p class="fw-bold text-danger mb-0 person">PRADIPSINGH THAKUR</p>
+                    <small class="fw-bold designation">Organising Committee Convenor<br>General Secretary <br> Kabaddi Association of Vidarbha Sangh, Nagpur</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+            </div>
+            <div class="col-md-2 col-lg-2 col-sm-2 px-0" style="padding-left: 0px;">
+              <div class="flex-fill" style="padding-left: 0px !important; display: flex; justify-content: flex-end;">
+                <img src="assets\Right_tri.png" alt="Right_tri" class="Right_tri">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!playerDetails">
+    <div class="container px-0">
+      <div class="row">
+        <div class="col-lg-12 col-md-12 col-sm-12 text-center">
+          <h2>No Certificate found for the selected Player </h2>
+        </div>
+      </div>
+    </div>
+  </div>
